@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api.assessments import router as assessments_router
+from app.api.auth import router as auth_router
 from app.api.classrooms import router as classrooms_router
 from app.api.grades import router as grades_router
 from app.api.schools import router as schools_router
@@ -30,6 +32,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# --- CONFIGURATION CORS (pour que le frontend puisse parler à l'API) ---
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # En production, on mettra l'URL exacte du site
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth_router)
 app.include_router(students_router)
 app.include_router(schools_router)
 app.include_router(users_router)

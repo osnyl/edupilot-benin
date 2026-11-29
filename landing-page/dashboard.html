@@ -3,96 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau de bord - EduPilot</title>
+    <title>Portail - EduPilot</title>
     <link rel="stylesheet" href="styles.css">
     <style>
-        body {
-            background-color: #f4f7f6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            font-family: 'Inter', sans-serif;
-        }
-        .dashboard-card {
-            background: white;
-            padding: 3rem;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-            text-align: center;
-            max-width: 500px;
-            width: 90%;
-        }
-        h1 {
-            color: #0f5132; /* Le vert forêt de Manus */
-            margin-bottom: 0.5rem;
-            font-size: 2rem;
-        }
-        .role-badge {
-            display: inline-block;
-            background: #e0f2fe;
-            color: #0369a1;
-            padding: 0.25rem 0.75rem;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            margin-bottom: 2rem;
-        }
-        p {
-            color: #4b5563;
-            margin-bottom: 2rem;
-        }
-        .btn-logout {
-            background: #ef4444;
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-        .btn-logout:hover {
-            background: #dc2626;
-        }
+        body { background-color: #f8f9fa; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        .portal-header { padding: 2rem 4rem; background: white; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+        .portal-brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: #0f5132; }
+        .portal-container { max-width: 1200px; margin: 3rem auto; padding: 0 2rem; }
+        .welcome-title { font-size: 2.5rem; color: #111827; margin-bottom: 0.5rem; }
+        .welcome-title span { color: #0f5132; }
+        .welcome-subtitle { color: #6b7280; font-size: 1.1rem; margin-bottom: 3rem; }
+        
+        .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .portal-card { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 2rem; text-decoration: none; color: inherit; transition: all 0.2s; display: flex; flex-direction: column; }
+        .portal-card:hover { border-color: #0f5132; box-shadow: 0 10px 25px rgba(15, 81, 50, 0.1); transform: translateY(-2px); }
+        .card-icon { font-size: 2rem; margin-bottom: 1rem; }
+        .card-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: #111827; }
+        .card-desc { color: #6b7280; font-size: 0.95rem; flex-grow: 1; }
+        
+        .logout-btn { color: #ef4444; text-decoration: none; font-weight: 500; }
+        .logout-btn:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
-    <div class="dashboard-card">
-        <h1 id="welcome-title">Bienvenue</h1>
-        <div class="role-badge" id="user-role">Rôle</div>
-        <p>Vous êtes bien connecté à EduPilot. Le portail de gestion est en cours de construction.</p>
-        <button class="btn-logout" onclick="logout()">Se déconnecter</button>
-    </div>
+    <header class="portal-header">
+        <div class="portal-brand">
+            <img src="brand-mark.svg" alt="Logo" width="24" height="24"> EduPilot Bénin
+        </div>
+        <a href="login.html" class="logout-btn" onclick="localStorage.clear()">Se déconnecter</a>
+    </header>
+
+    <main class="portal-container">
+        <h1 class="welcome-title" id="welcome-message">Bienvenue, <span>Directeur</span>.</h1>
+        <p class="welcome-subtitle">Que souhaitez-vous gérer aujourd'hui ?</p>
+
+        <div class="portal-grid">
+            <a href="classes.html" class="portal-card">
+                <div class="card-icon">🏫</div>
+                <h2 class="card-title">Liste des classes</h2>
+                <p class="card-desc">Consulter les classes, les élèves inscrits et ajouter de nouvelles classes.</p>
+            </a>
+            
+            <div class="portal-card" style="opacity: 0.7; cursor: not-allowed;">
+                <div class="card-icon">💰</div>
+                <h2 class="card-title">Scolarité</h2>
+                <p class="card-desc">Suivre les paiements et les impayés. (Bientôt disponible)</p>
+            </div>
+            
+            <div class="portal-card" style="opacity: 0.7; cursor: not-allowed;">
+                <div class="card-icon">👨‍🏫</div>
+                <h2 class="card-title">Enseignants</h2>
+                <p class="card-desc">Gérer l'équipe pédagogique. (Bientôt disponible)</p>
+            </div>
+            
+            <div class="portal-card" style="opacity: 0.7; cursor: not-allowed;">
+                <div class="card-icon">📝</div>
+                <h2 class="card-title">Bulletins</h2>
+                <p class="card-desc">Valider les bulletins préparés par le censeur. (Bientôt disponible)</p>
+            </div>
+        </div>
+    </main>
 
     <script>
-        // 1. Récupérer les infos stockées lors de la connexion
-        const token = localStorage.getItem("token");
-        const role = localStorage.getItem("role");
-        const name = localStorage.getItem("name");
-
-        // 2. Sécurité : si pas de token, on dégage l'intrus vers la page de login
-        if (!token) {
-            window.location.href = "login.html";
-        } else {
-            // 3. Afficher les infos
-            document.getElementById("welcome-title").textContent = `Bonjour, ${name} !`;
-            
-            // Traduction des rôles pour faire joli
-            const roleNames = {
-                "director": "Directeur",
-                "censor": "Censeur",
-                "secretary": "Secrétaire"
-            };
-            document.getElementById("user-role").textContent = roleNames[role] || role;
-        }
-
-        // 4. Fonction de déconnexion
-        function logout() {
-            localStorage.clear(); // On vide le token
-            window.location.href = "login.html"; // Retour à la case départ
-        }
+        // Récupérer le nom du directeur depuis le localStorage
+        const name = localStorage.getItem("name") || "Monsieur le Directeur";
+        const welcomeEl = document.getElementById("welcome-message");
+        welcomeEl.innerHTML = `Bienvenue, <span>${name}</span>.`;
     </script>
 </body>
 </html>

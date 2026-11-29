@@ -22,3 +22,4 @@ class ClassroomRead(ClassroomBase):
     school_id: UUID
     created_at: datetime
     updated_at: datetime
+    student_count: int = 0  # NOUVEAU : le nombre d'élèves

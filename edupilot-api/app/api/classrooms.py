@@ -1,12 +1,12 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.models import Classroom
+from app.models import Classroom, StudentClassroom
 from app.schemas.classroom import ClassroomCreate, ClassroomRead
 
 router = APIRouter(prefix="/classrooms", tags=["classrooms"])
@@ -17,11 +17,31 @@ async def list_classrooms(
     school_id: UUID,
     db: AsyncSession = Depends(get_db),
 ):
-    """Liste les classes d'une école."""
-    result = await db.execute(
-        select(Classroom).where(Classroom.school_id == school_id).order_by(Classroom.name)
+    """Liste les classes d'une école avec le nombre d'élèves."""
+    # On fait une jointure avec la table de liaison pour compter les élèves
+    stmt = (
+        select(
+            Classroom,
+            func.count(StudentClassroom.student_id).label("student_count")
+        )
+        .outerjoin(StudentClassroom, Classroom.id == StudentClassroom.classroom_id)
+        .where(Classroom.school_id == school_id)
+        .group_by(Classroom.id)
+        .order_by(Classroom.name)
     )
-    return result.scalars().all()
+    
+    result = await db.execute(stmt)
+    
+    # On formate le résultat pour inclure le compte
+    classrooms = []
+    for row in result:
+        classroom = row[0]
+        count = row[1]
+        # On ajoute dynamiquement le champ student_count à l'objet
+        setattr(classroom, "student_count", count)
+        classrooms.append(classroom)
+        
+    return classrooms
 
 
 @router.post("", response_model=ClassroomRead, status_code=status.HTTP_201_CREATED)

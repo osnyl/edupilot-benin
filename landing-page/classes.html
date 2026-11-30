@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0d352c" />
   <title>Gestion des classes — EduPilot Bénin</title>
   <script>
     tailwind = { config: { theme: { extend: { colors: {
@@ -14,10 +13,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    /* CORRECTION : On force la couleur de fond de la sidebar pour éviter le bug du CDN */
+    body { font-family: Inter, sans-serif; }
     #sidebar { background-color: #0d352c !important; }
-    .class-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .class-card { transition: transform .18s ease, box-shadow .18s ease; }
     .class-card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(21, 55, 43, .08); }
   </style>
 </head>
@@ -28,7 +26,7 @@
     <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-[268px] -translate-x-full flex-col overflow-y-auto text-white shadow-2xl transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 md:shadow-none">
       <div class="flex min-h-[88px] items-center gap-3 border-b border-white/10 px-6">
         <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-white">
-          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-9 w-9"><rect width="48" height="48" rx="15" fill="currentColor" /><path d="M10 17.5C15.4 16 19.9 17 24 20.2V36C19.9 32.8 15.4 31.8 10 33.3V17.5Z" fill="#F7F6F0" /><path d="M38 17.5C32.6 16 28.1 17 24 20.2V36C28.1 32.8 32.6 31.8 38 33.3V17.5Z" fill="#E9B744" /><path d="M24 20.3V36" stroke="#174B3E" stroke-width="1.8" /></svg>
+          <svg viewBox="0 0 48 48" fill="none" class="h-9 w-9"><rect width="48" height="48" rx="15" fill="currentColor" /><path d="M10 17.5C15.4 16 19.9 17 24 20.2V36C19.9 32.8 15.4 31.8 10 33.3V17.5Z" fill="#F7F6F0" /><path d="M38 17.5C32.6 16 28.1 17 24 20.2V36C28.1 32.8 32.6 31.8 38 33.3V17.5Z" fill="#E9B744" /><path d="M24 20.3V36" stroke="#174B3E" stroke-width="1.8" /></svg>
         </span>
         <span class="leading-tight">
           <span class="block text-[1.04rem] font-extrabold tracking-[-.04em]">EduPilot</span>
@@ -93,9 +91,9 @@
             <h1 class="text-[2rem] font-extrabold leading-[1.06] tracking-[-.065em] text-slate-900 sm:text-[2.7rem]">Gestion des classes</h1>
             <p class="mt-3 max-w-xl text-[.83rem] leading-6 text-slate-600">Consultez les classes, leurs niveaux et leurs effectifs depuis un espace unique.</p>
           </div>
-          <button class="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#164b3d] px-4 text-[.81rem] font-bold text-white shadow-sm transition hover:bg-[#0d352c]" type="button">
+          <a href="./nouvelle-classe.html" class="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#164b3d] px-4 text-[.81rem] font-bold text-white shadow-sm transition hover:bg-[#0d352c]">
             <i data-lucide="plus" class="h-4 w-4"></i> Nouvelle classe
-          </button>
+          </a>
         </div>
 
         <section class="overflow-hidden rounded-2xl border border-emerald-950/[.07] bg-white shadow-sm">
@@ -120,31 +118,23 @@
       const API_URL = `http://localhost:8000/classrooms?school_id=${SCHOOL_ID}`;
       const classList = document.getElementById("class-list");
       const classCount = document.getElementById("class-count");
-
       const token = localStorage.getItem("token") || localStorage.getItem("access_token");
+      
       if (!token) { window.location.replace("./login.html"); return; }
 
-      // Remplir les infos du directeur
       const name = localStorage.getItem("name") || "Directeur";
       document.getElementById("profile-name").textContent = name;
       document.getElementById("director-avatar").textContent = name.charAt(0).toUpperCase();
 
       async function loadClasses() {
         try {
-          const response = await fetch(API_URL, {
-            method: "GET",
-            headers: { "Authorization": `Bearer ${token}` }
-          });
-          
-          if (!response.ok) throw new Error("Erreur API");
-          
-          const classes = await response.json();
-          
+          const res = await fetch(API_URL, { headers: { "Authorization": `Bearer ${token}` } });
+          const classes = await res.json();
           classList.innerHTML = "";
           classCount.textContent = classes.length;
 
           if (classes.length === 0) {
-            classList.innerHTML = "<p class='text-[.82rem] text-slate-500'>Aucune classe enregistrée pour le moment.</p>";
+            classList.innerHTML = "<p class='text-[.82rem] text-slate-500'>Aucune classe enregistrée.</p>";
             return;
           }
 
@@ -162,13 +152,9 @@
             `;
             classList.appendChild(card);
           });
-
           if (window.lucide?.createIcons) window.lucide.createIcons();
-
-        } catch (error) {
-          console.error(error);
-          classList.innerHTML = "<p class='text-[.82rem] text-red-500'>Impossible de charger les classes. Vérifiez que le serveur backend est allumé.</p>";
-          classCount.textContent = "!";
+        } catch (err) {
+          classList.innerHTML = "<p class='text-[.82rem] text-red-500'>Erreur de chargement.</p>";
         }
       }
 

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nouvelle classe — EduPilot Bénin</title>
+  <script>
+    tailwind = { config: { theme: { extend: { colors: {
+      forest: { DEFAULT: "#164b3d", dark: "#0d352c", light: "#e8f1eb" },
+      paper: "#f4f6f2"
+    } } } } };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: Inter, sans-serif; }
+    #sidebar { background-color: #0d352c !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-paper text-slate-800 antialiased">
+  <div class="min-h-screen md:flex">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-[268px] -translate-x-full flex-col overflow-y-auto text-white shadow-2xl transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 md:shadow-none">
+      <div class="flex min-h-[88px] items-center gap-3 border-b border-white/10 px-6">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-white">
+          <svg viewBox="0 0 48 48" fill="none" class="h-9 w-9"><rect width="48" height="48" rx="15" fill="currentColor" /><path d="M10 17.5C15.4 16 19.9 17 24 20.2V36C19.9 32.8 15.4 31.8 10 33.3V17.5Z" fill="#F7F6F0" /><path d="M38 17.5C32.6 16 28.1 17 24 20.2V36C28.1 32.8 32.6 31.8 38 33.3V17.5Z" fill="#E9B744" /><path d="M24 20.3V36" stroke="#174B3E" stroke-width="1.8" /></svg>
+        </span>
+        <span class="leading-tight">
+          <span class="block text-[1.04rem] font-extrabold tracking-[-.04em]">EduPilot</span>
+          <span class="block text-[.68rem] font-medium tracking-wide text-emerald-100/75">Bénin</span>
+        </span>
+      </div>
+
+      <div class="px-5 pt-7">
+        <nav class="grid gap-1.5">
+          <a href="./dashboard.html" class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-[.82rem] font-medium text-emerald-50/80 transition hover:bg-white/10 hover:text-white">
+            <i data-lucide="home" class="h-[18px] w-[18px]"></i><span>Accueil</span>
+          </a>
+          <a href="./classes.html" class="flex min-h-11 items-center gap-3 rounded-xl bg-white/20 px-3.5 text-[.82rem] font-semibold text-white shadow-sm ring-1 ring-inset ring-white/10">
+            <i data-lucide="layout-grid" class="h-[18px] w-[18px]"></i><span>Organisation</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="mt-auto px-5 pb-5 pt-8">
+        <button id="logout-button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 text-[.81rem] font-semibold text-emerald-100/80 transition hover:bg-red-500/15 hover:text-white">
+          <i data-lucide="log-out" class="h-[18px] w-[18px]"></i><span>Se déconnecter</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="min-w-0 flex-1">
+      <header class="sticky top-0 z-30 flex min-h-[72px] items-center justify-between gap-3 border-b border-emerald-950/[.07] bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-9">
+        <div class="flex items-center gap-3">
+          <a href="./classes.html" class="flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-800">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i> Retour aux classes
+          </a>
+        </div>
+      </header>
+
+      <main class="mx-auto w-full max-w-[800px] px-4 pb-8 pt-8 sm:px-6 lg:px-9">
+        <div class="mb-8">
+          <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Ajouter une nouvelle classe</h1>
+          <p class="mt-2 text-slate-500">Remplissez les informations ci-dessous pour créer une classe dans votre établissement.</p>
+        </div>
+
+        <form id="form-class" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label class="mb-2 block text-sm font-bold text-slate-700">Nom de la classe *</label>
+              <input type="text" id="class-name" required placeholder="Ex: 6ème A" class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-[#164b3d] focus:outline-none focus:ring-1 focus:ring-[#164b3d]">
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-bold text-slate-700">Niveau *</label>
+              <input type="text" id="class-level" required placeholder="Ex: 6eme" class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-[#164b3d] focus:outline-none focus:ring-1 focus:ring-[#164b3d]">
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-bold text-slate-700">Année scolaire *</label>
+              <input type="text" id="class-year" required value="2026-2027" class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-[#164b3d] focus:outline-none focus:ring-1 focus:ring-[#164b3d]">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-2 block text-sm font-bold text-slate-700">Description (optionnel)</label>
+              <textarea id="class-desc" rows="3" placeholder="Informations supplémentaires..." class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-[#164b3d] focus:outline-none focus:ring-1 focus:ring-[#164b3d]"></textarea>
+            </div>
+          </div>
+
+          <div id="modal-error" class="hidden rounded-lg bg-red-50 p-4 text-sm font-medium text-red-600"></div>
+
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <a href="./classes.html" class="rounded-lg px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100">Annuler</a>
+            <button type="submit" id="submit-class" class="rounded-lg bg-[#164b3d] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#0d352c]">Enregistrer</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SCHOOL_ID = "ec085141-1b20-47de-9723-78e9569cd746";
+      const token = localStorage.getItem("token") || localStorage.getItem("access_token");
+      if (!token) { window.location.replace("./login.html"); return; }
+
+      document.getElementById("logout-button").addEventListener("click", () => {
+        localStorage.clear();
+        window.location.assign("./login.html");
+      });
+
+      const form = document.getElementById("form-class");
+      const errorDiv = document.getElementById("modal-error");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById("submit-class");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Enregistrement...";
+        errorDiv.classList.add("hidden");
+
+        const newClass = {
+          name: document.getElementById("class-name").value,
+          level: document.getElementById("class-level").value,
+          academic_year: document.getElementById("class-year").value,
+          school_id: SCHOOL_ID
+        };
+
+        try {
+          const res = await fetch("http://localhost:8000/classrooms", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+            body: JSON.stringify(newClass)
+          });
+          const data = await res.json();
+
+          if (!res.ok) throw new Error(data.detail || "Erreur lors de la création");
+          
+          window.location.href = "./classes.html";
+        } catch (err) {
+          errorDiv.textContent = err.message;
+          errorDiv.classList.remove("hidden");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Enregistrer";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

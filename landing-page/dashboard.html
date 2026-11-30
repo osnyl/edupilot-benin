@@ -213,11 +213,10 @@
               <div class="flex items-center gap-2.5"><span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-forest"><i data-lucide="activity" class="h-[18px] w-[18px]"></i></span><h2 class="text-[.87rem] font-extrabold tracking-[-.025em] text-slate-900">Activité récente</h2></div>
               <span class="text-[.64rem] font-medium text-slate-400">Mise à jour en temps réel</span>
             </div>
-            <div class="flex min-h-[130px] items-center gap-3 px-5 py-6">
-              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-50 text-slate-400"><i data-lucide="clock-3" class="h-[18px] w-[18px]"></i></span>
-              <p class="text-[.74rem] leading-5 text-slate-500">Les activités récentes de l’établissement apparaîtront ici.</p>
-            </div>
-          </article>
+            <div id="recent-activity" class="flex flex-col gap-3 px-5 py-4 text-[.74rem] text-slate-500">
+    <p>Chargement de l'activité...</p>
+</div>
+</article>
           <article class="overflow-hidden rounded-2xl border border-emerald-950/[.07] bg-white shadow-[0_5px_18px_rgba(21,55,43,.035)]">
             <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
               <div class="flex items-center gap-2.5"><span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600"><i data-lucide="bell-ring" class="h-[18px] w-[18px]"></i></span><h2 class="text-[.87rem] font-extrabold tracking-[-.025em] text-slate-900">Alertes importantes</h2></div>
@@ -379,3 +378,53 @@
   </script>
 </body>
 </html>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const token = localStorage.getItem("token") || localStorage.getItem("access_token");
+    const container = document.getElementById("recent-activity");
+    if (!token || !container) return;
+
+    try {
+        const res = await fetch("http://localhost:8000/audit?school_id=ec085141-1b20-47de-9723-78e9569cd746&limit=3", {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        const events = await res.json();
+        
+        container.innerHTML = "";
+        if (events.length === 0) {
+            container.innerHTML = "<p>Les activités récentes apparaîtront ici.</p>";
+            return;
+        }
+
+        const icons = {
+            CREATE_CLASSROOM: "layout-grid",
+            CREATE_STUDENT: "user-plus",
+            UPDATE_GRADE: "file-edit"
+        };
+        const labels = {
+            CREATE_CLASSROOM: "Nouvelle classe créée",
+            CREATE_STUDENT: "Nouvel élève inscrit",
+            UPDATE_GRADE: "Note modifiée"
+        };
+
+        events.forEach(evt => {
+            const div = document.createElement("div");
+            div.className = "flex items-center gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0";
+            div.innerHTML = `
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500">
+                    <i data-lucide="${icons[evt.action] || 'activity'}" class="h-4 w-4"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                    <p class="font-semibold text-slate-800">${labels[evt.action] || evt.action}</p>
+                    <p class="text-[.65rem] text-slate-400">${new Date(evt.created_at).toLocaleString('fr-FR')}</p>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        if (window.lucide?.createIcons) window.lucide.createIcons();
+    } catch (e) {
+        console.error(e);
+        container.innerHTML = "<p>Erreur de chargement de l'activité.</p>";
+    }
+});
+</script>
